@@ -401,21 +401,21 @@ class X834MemberWriter {
    */
   private void appendResidenceAddress(List<Segment> segments, BaseMember member)
       throws ValidationException {
-    if (!isBlank(member.getAddressLine1())) {
+    if (!isBlank(member.getResidenceLine1())) {
       segments.add(
           MemberResidenceStreetAddress.builder()
-              .setAddressLine1(member.getAddressLine1())
-              .setAddressLine2(emptyToNull(member.getAddressLine2()))
+              .setAddressLine1(member.getResidenceLine1())
+              .setAddressLine2(emptyToNull(member.getResidenceLine2()))
               .build());
     }
-    if (!isBlank(member.getCity())
-        && !isBlank(member.getState())
-        && !isBlank(member.getZipCode())) {
+    if (!isBlank(member.getResidenceCity())
+        && !isBlank(member.getResidenceState())
+        && !isBlank(member.getResidenceZipCode())) {
       segments.add(
           MemberResidenceCityStateZipCode.builder()
-              .setCityName(member.getCity())
-              .setStateOrProvinceCode(member.getState())
-              .setPostalCode(member.getZipCode())
+              .setCityName(member.getResidenceCity())
+              .setStateOrProvinceCode(member.getResidenceState())
+              .setPostalCode(member.getResidenceZipCode())
               .build());
     }
   }

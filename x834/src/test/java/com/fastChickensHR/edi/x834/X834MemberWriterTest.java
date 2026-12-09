@@ -160,11 +160,11 @@ class X834MemberWriterTest {
   void emitsResidenceAddressN3N4WhenAddressPresent() throws ValidationException {
     Member member = baseSubscriber();
     member.setLastName("DOE");
-    member.setAddressLine1("123 MAIN ST");
-    member.setAddressLine2("APT 4");
-    member.setCity("SPRINGFIELD");
-    member.setState("IL");
-    member.setZipCode("62704");
+    member.setResidenceLine1("123 MAIN ST");
+    member.setResidenceLine2("APT 4");
+    member.setResidenceCity("SPRINGFIELD");
+    member.setResidenceState("IL");
+    member.setResidenceZipCode("62704");
 
     String out = render(writer.toSegments(member));
 
@@ -179,10 +179,10 @@ class X834MemberWriterTest {
     member.setSubscriberNumber("E12345");
     member.setLastName("DOE");
     member.setFirstName("JANE");
-    member.setAddressLine1("123 MAIN ST");
-    member.setCity("SPRINGFIELD");
-    member.setState("IL");
-    member.setZipCode("62704");
+    member.setResidenceLine1("123 MAIN ST");
+    member.setResidenceCity("SPRINGFIELD");
+    member.setResidenceState("IL");
+    member.setResidenceZipCode("62704");
     member.setBirthDate(LocalDateTime.of(1980, 1, 15, 0, 0));
     member.setGender(GenderCode.FEMALE);
 
@@ -223,8 +223,8 @@ class X834MemberWriterTest {
     // must not blow up generation — the N4 is simply skipped.
     Member member = baseSubscriber();
     member.setLastName("DOE");
-    member.setAddressLine1("123 MAIN ST");
-    member.setCity("SPRINGFIELD");
+    member.setResidenceLine1("123 MAIN ST");
+    member.setResidenceCity("SPRINGFIELD");
     // no state, no zip
 
     String out = render(writer.toSegments(member));
@@ -239,10 +239,10 @@ class X834MemberWriterTest {
     Member member = baseSubscriber();
     member.setLastName("DOE");
     // residence (2100A)
-    member.setAddressLine1("123 MAIN ST");
-    member.setCity("SPRINGFIELD");
-    member.setState("IL");
-    member.setZipCode("62704");
+    member.setResidenceLine1("123 MAIN ST");
+    member.setResidenceCity("SPRINGFIELD");
+    member.setResidenceState("IL");
+    member.setResidenceZipCode("62704");
     // mailing (2100C) — a distinct PO box
     Address mailing = new Address();
     mailing.setType(AddressType.MAILING);
@@ -269,10 +269,10 @@ class X834MemberWriterTest {
   void omitsMailingAddressWhenNoMailingType() throws ValidationException {
     Member member = baseSubscriber();
     member.setLastName("DOE");
-    member.setAddressLine1("123 MAIN ST");
-    member.setCity("SPRINGFIELD");
-    member.setState("IL");
-    member.setZipCode("62704");
+    member.setResidenceLine1("123 MAIN ST");
+    member.setResidenceCity("SPRINGFIELD");
+    member.setResidenceState("IL");
+    member.setResidenceZipCode("62704");
 
     String out = render(writer.toSegments(member));
 
@@ -429,10 +429,10 @@ class X834MemberWriterTest {
     Member member = baseSubscriber();
     member.setLastName("DOE");
     member.setPhoneNumber("5551234567");
-    member.setAddressLine1("1 MAIN ST");
-    member.setCity("ANYTOWN");
-    member.setState("MN");
-    member.setZipCode("55555");
+    member.setResidenceLine1("1 MAIN ST");
+    member.setResidenceCity("ANYTOWN");
+    member.setResidenceState("MN");
+    member.setResidenceZipCode("55555");
     member.setBirthDate(LocalDateTime.of(1990, 5, 4, 0, 0));
 
     String out = render(writer.toSegments(member));
