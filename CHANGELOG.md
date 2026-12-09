@@ -57,6 +57,20 @@ here so consumers can find it.
 
 ## [Unreleased]
 
+### Added
+
+- `x834`: a member's residence address shortcuts now say so in their names —
+  `getResidenceLine1`/`getResidenceLine2`/`getResidenceCity`/`getResidenceState`/
+  `getResidenceZipCode` and their setters. To read or write any other kind of
+  address, use `getAddress(AddressType)` and `addAddress(Address)`.
+
+### Deprecated
+
+- `x834`: `BaseMember.getAddressLine1`/`getAddressLine2`/`getCity`/`getState`/
+  `getZipCode` and their setters. They only ever touch the residence address,
+  which their names did not say; they now forward to the `getResidence…` /
+  `setResidence…` methods and will be removed in a later release.
+
 ### Breaking
 
 - `x834`: `Address` dropped its Lombok-generated `builder()`/`AddressBuilder`,

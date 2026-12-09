@@ -178,7 +178,9 @@ public abstract class BaseMember {
   }
 
   /**
-   * Looks up this member's address of the given kind.
+   * Looks up this member's address of the given kind. This is the way to ask for a specific address
+   * — residence, mailing, or any other {@link AddressType}. The {@code getResidence...} shortcuts
+   * below always read the residence address.
    *
    * @param type the address kind to look up
    * @return this member's address of that type, if any
@@ -198,98 +200,239 @@ public abstract class BaseMember {
             });
   }
 
-  // --- Backward-compatible flat accessors for the residence address (Loop 2100A) ---
-  // Retained so existing callers (setAddressLine1/setCity/...) keep working; each reads/writes
-  // the member's RESIDENCE address within {@link #addresses}.
+  // --- Residence address shortcuts (Loop 2100A) ---
+  // Each of these reads or writes only the member's RESIDENCE address, as its name says. To read
+  // or write any other kind of address (mailing, and so on), use getAddress(AddressType) and
+  // addAddress(Address) instead.
+
+  /**
+   * Returns the first address line of the member's residence address. Reads the residence address
+   * only; for another kind of address use {@link #getAddress(AddressType)}.
+   *
+   * @return residence line 1, or null when the member has no residence address
+   */
+  public String getResidenceLine1() {
+    return getAddress(AddressType.RESIDENCE).map(Address::getLine1).orElse(null);
+  }
+
+  /**
+   * Sets the first address line of the member's residence address, creating the residence address
+   * if absent. Writes the residence address only; for another kind of address use {@link
+   * #addAddress(Address)}.
+   *
+   * @param value residence line 1
+   */
+  public void setResidenceLine1(String value) {
+    residenceOrCreate().setLine1(value);
+  }
+
+  /**
+   * Returns the second address line of the member's residence address. Reads the residence address
+   * only; for another kind of address use {@link #getAddress(AddressType)}.
+   *
+   * @return residence line 2, or null when the member has no residence address
+   */
+  public String getResidenceLine2() {
+    return getAddress(AddressType.RESIDENCE).map(Address::getLine2).orElse(null);
+  }
+
+  /**
+   * Sets the second address line of the member's residence address, creating the residence address
+   * if absent. Writes the residence address only; for another kind of address use {@link
+   * #addAddress(Address)}.
+   *
+   * @param value residence line 2
+   */
+  public void setResidenceLine2(String value) {
+    residenceOrCreate().setLine2(value);
+  }
+
+  /**
+   * Returns the city of the member's residence address. Reads the residence address only; for
+   * another kind of address use {@link #getAddress(AddressType)}.
+   *
+   * @return residence city, or null when the member has no residence address
+   */
+  public String getResidenceCity() {
+    return getAddress(AddressType.RESIDENCE).map(Address::getCity).orElse(null);
+  }
+
+  /**
+   * Sets the city of the member's residence address, creating the residence address if absent.
+   * Writes the residence address only; for another kind of address use {@link
+   * #addAddress(Address)}.
+   *
+   * @param value residence city
+   */
+  public void setResidenceCity(String value) {
+    residenceOrCreate().setCity(value);
+  }
+
+  /**
+   * Returns the state of the member's residence address. Reads the residence address only; for
+   * another kind of address use {@link #getAddress(AddressType)}.
+   *
+   * @return residence state, or null when the member has no residence address
+   */
+  public String getResidenceState() {
+    return getAddress(AddressType.RESIDENCE).map(Address::getState).orElse(null);
+  }
+
+  /**
+   * Sets the state of the member's residence address, creating the residence address if absent.
+   * Writes the residence address only; for another kind of address use {@link
+   * #addAddress(Address)}.
+   *
+   * @param value residence state
+   */
+  public void setResidenceState(String value) {
+    residenceOrCreate().setState(value);
+  }
+
+  /**
+   * Returns the ZIP code of the member's residence address. Reads the residence address only; for
+   * another kind of address use {@link #getAddress(AddressType)}.
+   *
+   * @return residence ZIP code, or null when the member has no residence address
+   */
+  public String getResidenceZipCode() {
+    return getAddress(AddressType.RESIDENCE).map(Address::getZipCode).orElse(null);
+  }
+
+  /**
+   * Sets the ZIP code of the member's residence address, creating the residence address if absent.
+   * Writes the residence address only; for another kind of address use {@link
+   * #addAddress(Address)}.
+   *
+   * @param value residence ZIP code
+   */
+  public void setResidenceZipCode(String value) {
+    residenceOrCreate().setZipCode(value);
+  }
+
+  // --- Older names for the residence shortcuts, kept so existing callers keep working ---
+  // Their names did not say they only ever touch the residence address.
 
   /**
    * Returns the first address line of the member's residence address.
    *
    * @return residence line 1, or null when the member has no residence address
+   * @deprecated reads the residence address only, which this name does not say; use {@link
+   *     #getResidenceLine1()}, or {@link #getAddress(AddressType)} for another kind of address
    */
+  @Deprecated
   public String getAddressLine1() {
-    return getAddress(AddressType.RESIDENCE).map(Address::getLine1).orElse(null);
+    return getResidenceLine1();
+  }
+
+  /**
+   * Sets the first address line of the member's residence address, creating the residence address
+   * if absent.
+   *
+   * @param value residence line 1
+   * @deprecated writes the residence address only, which this name does not say; use {@link
+   *     #setResidenceLine1(String)}, or {@link #addAddress(Address)} for another kind of address
+   */
+  @Deprecated
+  public void setAddressLine1(String value) {
+    setResidenceLine1(value);
   }
 
   /**
    * Returns the second address line of the member's residence address.
    *
    * @return residence line 2, or null when the member has no residence address
+   * @deprecated reads the residence address only, which this name does not say; use {@link
+   *     #getResidenceLine2()}, or {@link #getAddress(AddressType)} for another kind of address
    */
+  @Deprecated
   public String getAddressLine2() {
-    return getAddress(AddressType.RESIDENCE).map(Address::getLine2).orElse(null);
+    return getResidenceLine2();
+  }
+
+  /**
+   * Sets the second address line of the member's residence address, creating the residence address
+   * if absent.
+   *
+   * @param value residence line 2
+   * @deprecated writes the residence address only, which this name does not say; use {@link
+   *     #setResidenceLine2(String)}, or {@link #addAddress(Address)} for another kind of address
+   */
+  @Deprecated
+  public void setAddressLine2(String value) {
+    setResidenceLine2(value);
   }
 
   /**
    * Returns the city of the member's residence address.
    *
    * @return residence city, or null when the member has no residence address
+   * @deprecated reads the residence address only, which this name does not say; use {@link
+   *     #getResidenceCity()}, or {@link #getAddress(AddressType)} for another kind of address
    */
+  @Deprecated
   public String getCity() {
-    return getAddress(AddressType.RESIDENCE).map(Address::getCity).orElse(null);
+    return getResidenceCity();
+  }
+
+  /**
+   * Sets the city of the member's residence address, creating the residence address if absent.
+   *
+   * @param value residence city
+   * @deprecated writes the residence address only, which this name does not say; use {@link
+   *     #setResidenceCity(String)}, or {@link #addAddress(Address)} for another kind of address
+   */
+  @Deprecated
+  public void setCity(String value) {
+    setResidenceCity(value);
   }
 
   /**
    * Returns the state of the member's residence address.
    *
    * @return residence state, or null when the member has no residence address
+   * @deprecated reads the residence address only, which this name does not say; use {@link
+   *     #getResidenceState()}, or {@link #getAddress(AddressType)} for another kind of address
    */
+  @Deprecated
   public String getState() {
-    return getAddress(AddressType.RESIDENCE).map(Address::getState).orElse(null);
+    return getResidenceState();
+  }
+
+  /**
+   * Sets the state of the member's residence address, creating the residence address if absent.
+   *
+   * @param value residence state
+   * @deprecated writes the residence address only, which this name does not say; use {@link
+   *     #setResidenceState(String)}, or {@link #addAddress(Address)} for another kind of address
+   */
+  @Deprecated
+  public void setState(String value) {
+    setResidenceState(value);
   }
 
   /**
    * Returns the ZIP code of the member's residence address.
    *
    * @return residence ZIP code, or null when the member has no residence address
+   * @deprecated reads the residence address only, which this name does not say; use {@link
+   *     #getResidenceZipCode()}, or {@link #getAddress(AddressType)} for another kind of address
    */
+  @Deprecated
   public String getZipCode() {
-    return getAddress(AddressType.RESIDENCE).map(Address::getZipCode).orElse(null);
+    return getResidenceZipCode();
   }
 
   /**
-   * Sets the first address line of the member's residence address, creating one if absent.
-   *
-   * @param value residence line 1
-   */
-  public void setAddressLine1(String value) {
-    residenceOrCreate().setLine1(value);
-  }
-
-  /**
-   * Sets the second address line of the member's residence address, creating one if absent.
-   *
-   * @param value residence line 2
-   */
-  public void setAddressLine2(String value) {
-    residenceOrCreate().setLine2(value);
-  }
-
-  /**
-   * Sets the city of the member's residence address, creating one if absent.
-   *
-   * @param value residence city
-   */
-  public void setCity(String value) {
-    residenceOrCreate().setCity(value);
-  }
-
-  /**
-   * Sets the state of the member's residence address, creating one if absent.
-   *
-   * @param value residence state
-   */
-  public void setState(String value) {
-    residenceOrCreate().setState(value);
-  }
-
-  /**
-   * Sets the ZIP code of the member's residence address, creating one if absent.
+   * Sets the ZIP code of the member's residence address, creating the residence address if absent.
    *
    * @param value residence ZIP code
+   * @deprecated writes the residence address only, which this name does not say; use {@link
+   *     #setResidenceZipCode(String)}, or {@link #addAddress(Address)} for another kind of address
    */
+  @Deprecated
   public void setZipCode(String value) {
-    residenceOrCreate().setZipCode(value);
+    setResidenceZipCode(value);
   }
 
   /**
