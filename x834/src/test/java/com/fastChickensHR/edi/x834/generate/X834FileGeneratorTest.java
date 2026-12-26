@@ -183,6 +183,49 @@ class X834FileGeneratorTest {
   }
 
   @Test
+  void aDependentCarriesItsOwnRefExtensionsAndHdLoops() {
+    Record child =
+        Record.of(
+            List.of(
+                dep(X834Location.MEMBER_INDICATOR, "N"),
+                dep(X834Location.RELATIONSHIP_CODE, "19"),
+                dep(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                dep(X834Location.SUBSCRIBER_NUMBER, "E12345"),
+                dep(X834Location.REF_EXTENSION_PREFIX + "17", "CHILD-REF"),
+                dep(X834Location.hd(0, X834Location.HD_MAINTENANCE_TYPE_CODE), "024"),
+                dep(X834Location.hd(0, X834Location.HD_INSURANCE_LINE_CODE), "DEN"),
+                dep(X834Location.hd(0, X834Location.HD_COVERAGE_LEVEL_CODE), "FAM"),
+                dep(X834Location.hd(0, X834Location.HD_BENEFIT_BEGIN_DATE), "2026-01-01"),
+                dep(X834Location.hd(0, X834Location.HD_BENEFIT_END_DATE), "2026-06-30")));
+    // A dependent with no coverage of its own gets none: nothing is copied from the subscriber.
+    Record spouse =
+        Record.of(
+            List.of(
+                dep(X834Location.MEMBER_INDICATOR, "N"),
+                dep(X834Location.RELATIONSHIP_CODE, "01"),
+                dep(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                dep(X834Location.SUBSCRIBER_NUMBER, "E12345")));
+    Record subscriber =
+        new Record(
+            List.of(
+                emp(X834Location.MEMBER_INDICATOR, "Y"),
+                emp(X834Location.RELATIONSHIP_CODE, "18"),
+                emp(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                emp(X834Location.SUBSCRIBER_NUMBER, "E12345"),
+                emp(X834Location.REF_EXTENSION_PREFIX + "17", "SUBSCRIBER-REF"),
+                emp(X834Location.hd(0, X834Location.HD_MAINTENANCE_TYPE_CODE), "001"),
+                emp(X834Location.hd(0, X834Location.HD_INSURANCE_LINE_CODE), "HLT"),
+                emp(X834Location.hd(0, X834Location.HD_COVERAGE_LEVEL_CODE), "FAM"),
+                emp(X834Location.hd(0, X834Location.HD_BENEFIT_BEGIN_DATE), "2026-01-01")),
+            List.of(child, spouse));
+
+    String out =
+        generator.generate(new FileContent(Direction.OUTBOUND, envelope(), List.of(subscriber)));
+
+    TestFixtures.assertMatchesGolden("golden/dependent-with-own-coverage.834", out);
+  }
+
+  @Test
   void emitsFullMemberLoopWhenNameDemographicsAndAddressPresent() {
     List<Field> envelope =
         List.of(
