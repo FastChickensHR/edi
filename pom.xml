@@ -94,7 +94,7 @@
             bootstrap and PAT-less local builds stay green; CI's strict override
             flips ignoreMissingOldVersion to false once the baseline exists.
         -->
-        <edi.compat.baseline>1.0.0-beta.1</edi.compat.baseline>
+        <edi.compat.baseline>1.0.0-beta.2</edi.compat.baseline>
         <edi.compat.ignoreMissingOldVersion>true</edi.compat.ignoreMissingOldVersion>
         <!--
             Coverage regression floors (#244): each module declares its own
@@ -251,16 +251,7 @@
                             Breaking line, with a comment gisting that line. Reset to empty
                             at every release cut alongside the baseline bump.
                         -->
-                        <excludes>
-                            <!-- #262 idiom alignment (PR #266): Address dropped
-                                 @Data/@Builder/@AllArgsConstructor for the family's
-                                 @Getter/@Setter bean shape — builder()/AddressBuilder,
-                                 the all-args constructor and equals/hashCode/canEqual
-                                 are gone; construct via the no-arg ctor + setters.
-                                 CHANGELOG: Unreleased > Breaking. -->
-                            <exclude>com.fastChickensHR.edi.x834.loop2000.Address</exclude>
-                            <exclude>com.fastChickensHR.edi.x834.loop2000.Address$AddressBuilder</exclude>
-                        </excludes>
+                        <excludes/>
                     </parameter>
                 </configuration>
                 <executions>
