@@ -71,12 +71,22 @@ here so consumers can find it.
   which their names did not say; they now forward to the `getResidence…` /
   `setResidence…` methods and will be removed in a later release.
 
+### Fixed
+
+- `x834`: `X834FileGenerator` now writes a dependent's own coverages (Loop
+  2300, the `hd.` fields) and custom REF extensions (`ref.` fields) inside the
+  dependent's loop. Both were silently dropped for child Records and written
+  for the subscriber only.
+
 ### Breaking
 
 - `x834`: `Address` dropped its Lombok-generated `builder()`/`AddressBuilder`,
   all-args constructor and `equals`/`hashCode` in the idiom-guide alignment
   (#262) — it is now a plain bean: construct with the no-arg constructor and
   setters.
+- `x834`: the dependent fix under *Fixed* changes the generated file for any
+  child Record that already carried `hd.` or `ref.` fields: segments that used
+  to be dropped now appear.
 
 ## [1.0.0-beta.1] - 2026-08-02
 

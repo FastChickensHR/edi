@@ -67,9 +67,9 @@ import java.util.stream.Collectors;
  * bytes are by construction what those builders produce.
  *
  * <p>Structure produced: the header/envelope (from file fields), then one {@link Member} per Record
- * (dependents attached as child members), then — after all members, in Record order — each Record's
- * custom REF extensions followed by its HD coverage segment, then the trailer. Control numbers,
- * segment counts and SE/GE/IEA are generated internally by the library.
+ * (dependents attached as child members), then the trailer. Each member, subscriber or dependent,
+ * carries its own Record's custom REF extensions and HD coverages inside its own loop. Control
+ * numbers, segment counts and SE/GE/IEA are generated internally by the library.
  *
  * <p><strong>Failure channel — this seam flattens.</strong> {@link FileGenerator#generate} returns
  * a {@code String}, so there is nowhere to hand back a structured result: a {@link
@@ -98,17 +98,7 @@ public final class X834FileGenerator implements FileGenerator {
               .withTrailer(new Trailer.Builder(context));
 
       for (Record record : file.records()) {
-        Member member = buildMember(record);
-        // This Record's REF extensions then its HD (Loop 2300) coverages attach to the
-        // member, so they are emitted inside that member's own loop rather than after
-        // every member.
-        for (Segment ref : refExtensions(record.fields())) {
-          member.addSegment(ref);
-        }
-        for (HealthCoverage coverage : healthCoverage(record.fields())) {
-          member.addHealthCoverage(coverage);
-        }
-        document.addMember(member);
+        document.addMember(buildMember(record));
       }
 
       // The FileGenerator seam returns a String, so a failed result surfaces as the seam's
@@ -156,17 +146,33 @@ public final class X834FileGenerator implements FileGenerator {
 
   /**
    * Build the subscriber {@link Member} for a Record, attaching each child Record as a dependent.
+   * Subscriber and dependents alike carry their own REF extensions and coverages.
    */
-  private Member buildMember(Record record) {
+  private Member buildMember(Record record) throws ValidationException {
     Member member = new Member();
     populate(member, byLocation(record.fields()));
+    attachOwnSegments(member, record);
     for (Record child : record.children()) {
       DependentMember dependent = new DependentMember();
       populate(dependent, byLocation(child.fields()));
+      attachOwnSegments(dependent, child);
       dependent.setPrimaryMember(member);
       member.addDependent(dependent);
     }
     return member;
+  }
+
+  /**
+   * Attach a Record's REF extensions, then its HD (Loop 2300) coverages, to the member built from
+   * it, so they are emitted inside that member's own loop.
+   */
+  private void attachOwnSegments(BaseMember member, Record record) throws ValidationException {
+    for (Segment ref : refExtensions(record.fields())) {
+      member.addSegment(ref);
+    }
+    for (HealthCoverage coverage : healthCoverage(record.fields())) {
+      member.addHealthCoverage(coverage);
+    }
   }
 
   /** Set the wire-relevant fields shared by subscriber and dependent members. */
