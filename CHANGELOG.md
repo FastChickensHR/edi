@@ -57,6 +57,14 @@ here so consumers can find it.
 
 ## [Unreleased]
 
+### Breaking
+
+- none
+
+## [1.0.0-beta.2] - 2026-12-26
+
+A dependent's own coverage and reference numbers now reach the generated 834.
+
 ### Added
 
 - `x834`: a member's residence address shortcuts now say so in their names —
