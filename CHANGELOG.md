@@ -61,6 +61,21 @@ here so consumers can find it.
 
 - none
 
+## [1.0.0-beta.4] - 2026-12-27
+
+The 834 can now tell a carrier that a dependent is disabled.
+
+### Added
+
+- `x834`: `DependentMember.setHandicapIndicator` and the generator key
+  `X834Location.HANDICAP_INDICATOR` fill a dependent's INS10. Left unset, nothing
+  is written and the file is the same as before. It is for dependents only: the
+  key is ignored on a subscriber's Record.
+
+### Breaking
+
+- none
+
 ## [1.0.0-beta.3] - 2026-12-27
 
 Every relationship a dependent can have can now be written on the 834.

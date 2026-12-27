@@ -31,7 +31,7 @@ depend on the module you need:
 <dependency>
   <groupId>com.fastchickenshr</groupId>
   <artifactId>x834</artifactId>
-  <version>1.0.0-beta.3</version>
+  <version>1.0.0-beta.4</version>
 </dependency>
 ```
 

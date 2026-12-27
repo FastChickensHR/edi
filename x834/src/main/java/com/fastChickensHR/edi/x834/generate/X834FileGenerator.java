@@ -34,6 +34,7 @@ import com.fastChickensHR.edi.x834.loop2000.DependentMember;
 import com.fastChickensHR.edi.x834.loop2000.Member;
 import com.fastChickensHR.edi.x834.loop2000.data.EmploymentStatusCode;
 import com.fastChickensHR.edi.x834.loop2000.data.GenderCode;
+import com.fastChickensHR.edi.x834.loop2000.data.HandicapIndicator;
 import com.fastChickensHR.edi.x834.loop2000.data.IndividualRelationshipCode;
 import com.fastChickensHR.edi.x834.loop2000.data.MaintenanceReasonCode;
 import com.fastChickensHR.edi.x834.loop2000.data.MaintenanceTypeCode;
@@ -154,7 +155,12 @@ public final class X834FileGenerator implements FileGenerator {
     attachOwnSegments(member, record);
     for (Record child : record.children()) {
       DependentMember dependent = new DependentMember();
-      populate(dependent, byLocation(child.fields()));
+      Map<String, String> loc = byLocation(child.fields());
+      populate(dependent, loc);
+      apply(
+          loc,
+          X834Location.HANDICAP_INDICATOR,
+          v -> dependent.setHandicapIndicator(HandicapIndicator.fromString(v)));
       attachOwnSegments(dependent, child);
       dependent.setPrimaryMember(member);
       member.addDependent(dependent);
