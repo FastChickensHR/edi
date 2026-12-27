@@ -535,13 +535,17 @@ public final class X834Spec {
     t.element(loop + " N407", "1715", "Country Subdivision Code", DataType.ID, 1, 3);
   }
 
-  /** The published code list of {@code type}, in the order the enum declares it. */
+  /**
+   * The published code list of {@code type}, in the order the enum declares it. A code two
+   * constants share is listed once, under the first.
+   */
   private static <E extends Enum<E> & EdiCodeEnum> List<CodeValue> codesOf(Class<E> type) {
-    List<CodeValue> codes = new ArrayList<>();
+    Map<String, CodeValue> codes = new LinkedHashMap<>();
     for (E constant : type.getEnumConstants()) {
-      codes.add(new CodeValue(constant.getCode(), constant.getDescription()));
+      codes.putIfAbsent(
+          constant.getCode(), new CodeValue(constant.getCode(), constant.getDescription()));
     }
-    return codes;
+    return new ArrayList<>(codes.values());
   }
 
   /** Accumulates the table, rejecting a position declared twice. */
