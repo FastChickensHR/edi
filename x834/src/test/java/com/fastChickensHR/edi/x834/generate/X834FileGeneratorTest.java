@@ -18,9 +18,13 @@ import com.fastChickensHR.edi.core.FileContent;
 import com.fastChickensHR.edi.core.Location;
 import com.fastChickensHR.edi.core.Record;
 import com.fastChickensHR.edi.core.RecordLevel;
+import com.fastChickensHR.edi.x834.loop2000.data.IndividualRelationshipCode;
 import com.fastChickensHR.edi.x834.testsupport.TestFixtures;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * End-to-end goldens for the {@link X834FileGenerator} seam: each test plans a realistic {@link
@@ -882,6 +886,38 @@ class X834FileGeneratorTest {
   }
 
   /** The envelope every member-level test shares. */
+  /** Every relationship goes into a dependent's INS02 as its own code, and reads back as itself. */
+  @ParameterizedTest
+  @EnumSource(IndividualRelationshipCode.class)
+  void everyRelationshipIsWrittenAndReadsBack(IndividualRelationshipCode relationship) {
+    Record dependent =
+        Record.of(
+            List.of(
+                dep(X834Location.MEMBER_INDICATOR, "N"),
+                dep(X834Location.RELATIONSHIP_CODE, relationship.getCode()),
+                dep(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                dep(X834Location.SUBSCRIBER_NUMBER, "SUB1")));
+    Record subscriber =
+        new Record(
+            List.of(
+                emp(X834Location.MEMBER_INDICATOR, "Y"),
+                emp(X834Location.RELATIONSHIP_CODE, "18"),
+                emp(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                emp(X834Location.SUBSCRIBER_NUMBER, "SUB1")),
+            List.of(dependent));
+
+    String out =
+        generator.generate(new FileContent(Direction.OUTBOUND, envelope(), List.of(subscriber)));
+
+    String written =
+        out.lines()
+            .filter(line -> line.startsWith("INS*N*"))
+            .map(line -> line.split("\\*")[2])
+            .collect(Collectors.joining(","));
+    assertEquals(relationship.getCode(), written);
+    assertEquals(relationship.getCode(), IndividualRelationshipCode.fromString(written).getCode());
+  }
+
   private static List<Field> envelope() {
     return List.of(
         file(X834Location.SENDER_ID, "SENDER123"),
