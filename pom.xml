@@ -94,7 +94,7 @@
             bootstrap and PAT-less local builds stay green; CI's strict override
             flips ignoreMissingOldVersion to false once the baseline exists.
         -->
-        <edi.compat.baseline>1.0.0-beta.3</edi.compat.baseline>
+        <edi.compat.baseline>1.0.0-beta.4</edi.compat.baseline>
         <edi.compat.ignoreMissingOldVersion>true</edi.compat.ignoreMissingOldVersion>
         <!--
             Coverage regression floors (#244): each module declares its own
