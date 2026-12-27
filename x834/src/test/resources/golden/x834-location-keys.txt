@@ -37,6 +37,7 @@ enrollmentDate
 firstName
 gender
 groupControlNumber
+handicapIndicator
 hd.
 hd.benefitBeginDate
 hd.benefitEndDate

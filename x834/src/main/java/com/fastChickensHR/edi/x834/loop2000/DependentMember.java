@@ -8,6 +8,7 @@
 package com.fastChickensHR.edi.x834.loop2000;
 
 import com.fastChickensHR.edi.x834.exception.ValidationException;
+import com.fastChickensHR.edi.x834.loop2000.data.HandicapIndicator;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,6 +21,12 @@ import lombok.Setter;
 @Getter
 public class DependentMember extends BaseMember {
   private Member primaryMember;
+
+  /**
+   * INS10 — whether the dependent is disabled (element 1073). Optional: leave it null when it isn't
+   * known, and nothing is written.
+   */
+  private HandicapIndicator handicapIndicator;
 
   /** Creates a dependent with no fields set; callers populate it afterwards. */
   public DependentMember() {

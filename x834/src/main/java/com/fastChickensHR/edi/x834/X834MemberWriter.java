@@ -76,13 +76,16 @@ class X834MemberWriter {
             .setIndividualRelationshipCode(member.getRelationshipCode().getCode())
             .setBenefitStatusCode(BenefitStatusCode.ACTIVE.getCode())
             .setMemberIndicator(member.getMemberIndicator().getCode());
-    // INS04 and INS08 are optional; each renders only when the member carries one, so a member
-    // without them emits the same INS as before.
+    // INS04, INS08 and a dependent's INS10 are optional; each renders only when the member carries
+    // one, so a member without them emits the same INS as before.
     if (member.getMaintenanceReasonCode() != null) {
       ins.setMaintenanceReasonCode(member.getMaintenanceReasonCode().getCode());
     }
     if (member.getEmploymentStatusCode() != null) {
       ins.setEmploymentStatusCode(member.getEmploymentStatusCode().getCode());
+    }
+    if (member instanceof DependentMember dependent && dependent.getHandicapIndicator() != null) {
+      ins.setHandicapIndicator(dependent.getHandicapIndicator().getCode());
     }
     segments.add(ins.build());
 

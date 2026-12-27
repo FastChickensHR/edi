@@ -18,8 +18,10 @@ import com.fastChickensHR.edi.core.FileContent;
 import com.fastChickensHR.edi.core.Location;
 import com.fastChickensHR.edi.core.Record;
 import com.fastChickensHR.edi.core.RecordLevel;
+import com.fastChickensHR.edi.x834.loop2000.data.HandicapIndicator;
 import com.fastChickensHR.edi.x834.loop2000.data.IndividualRelationshipCode;
 import com.fastChickensHR.edi.x834.testsupport.TestFixtures;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -916,6 +918,66 @@ class X834FileGeneratorTest {
             .collect(Collectors.joining(","));
     assertEquals(relationship.getCode(), written);
     assertEquals(relationship.getCode(), IndividualRelationshipCode.fromString(written).getCode());
+  }
+
+  /** A disabled child goes as a child (19) with INS10 set, and INS10 reads back as itself. */
+  @ParameterizedTest
+  @EnumSource(HandicapIndicator.class)
+  void aDependentsHandicapIndicatorIsWrittenInIns10(HandicapIndicator indicator) {
+    String ins = childsIns(List.of(dep(X834Location.HANDICAP_INDICATOR, indicator.getCode())));
+
+    assertEquals("INS*N*19*001**A*****" + indicator.getCode() + "~", ins);
+    assertEquals(indicator, HandicapIndicator.fromString(ins.replace("~", "").split("\\*")[10]));
+  }
+
+  @Test
+  void aDependentWithNoHandicapIndicatorSendsNone() {
+    assertEquals("INS*N*19*001**A~", childsIns(List.of()));
+    assertEquals("INS*N*19*001**A~", childsIns(List.of(dep(X834Location.HANDICAP_INDICATOR, ""))));
+  }
+
+  @Test
+  void aSubscribersHandicapIndicatorIsNotWritten() {
+    String out =
+        generator.generate(
+            new FileContent(
+                Direction.OUTBOUND,
+                envelope(),
+                List.of(
+                    Record.of(
+                        List.of(
+                            emp(X834Location.MEMBER_INDICATOR, "Y"),
+                            emp(X834Location.RELATIONSHIP_CODE, "18"),
+                            emp(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                            emp(X834Location.HANDICAP_INDICATOR, "Y"),
+                            emp(X834Location.SUBSCRIBER_NUMBER, "SUB1"))))));
+
+    assertTrue(out.contains("INS*Y*18*001**A~"), out);
+  }
+
+  /** The INS line written for one child with these extra fields. */
+  private String childsIns(List<Field> extra) {
+    List<Field> child =
+        new ArrayList<>(
+            List.of(
+                dep(X834Location.MEMBER_INDICATOR, "N"),
+                dep(X834Location.RELATIONSHIP_CODE, "19"),
+                dep(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                dep(X834Location.SUBSCRIBER_NUMBER, "SUB1")));
+    child.addAll(extra);
+    Record subscriber =
+        new Record(
+            List.of(
+                emp(X834Location.MEMBER_INDICATOR, "Y"),
+                emp(X834Location.RELATIONSHIP_CODE, "18"),
+                emp(X834Location.MAINTENANCE_TYPE_CODE, "001"),
+                emp(X834Location.SUBSCRIBER_NUMBER, "SUB1")),
+            List.of(Record.of(child)));
+    return generator
+        .generate(new FileContent(Direction.OUTBOUND, envelope(), List.of(subscriber)))
+        .lines()
+        .filter(line -> line.startsWith("INS*N*"))
+        .collect(Collectors.joining());
   }
 
   private static List<Field> envelope() {

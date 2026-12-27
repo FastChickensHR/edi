@@ -96,6 +96,12 @@ public final class X834Location {
    */
   public static final String EMPLOYMENT_STATUS_CODE = "employmentStatusCode";
 
+  /**
+   * INS10 — whether a dependent is disabled (element 1073): {@code Y}, {@code N} or {@code U}. Read
+   * from a dependent's Record only; on a subscriber's it is not written.
+   */
+  public static final String HANDICAP_INDICATOR = "handicapIndicator";
+
   /** Render-location key {@value}. */
   public static final String POLICY_NUMBER = "policyNumber"; // REF*1L
 
