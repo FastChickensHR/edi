@@ -67,7 +67,7 @@ X834Context context = new X834Context()
 
 Member member = new Member();
 member.setMaintenanceTypeCode(MaintenanceTypeCode.ADDITION);
-member.setRelationshipCode(IndividualRelationshipCode.EMPLOYEE);
+member.setRelationshipCode(IndividualRelationshipCode.SELF);
 member.setMemberIndicator(MemberIndicator.INSURED);
 
 GenerationResult result = new X834Document.Builder(context)

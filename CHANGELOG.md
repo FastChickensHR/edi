@@ -57,9 +57,26 @@ here so consumers can find it.
 
 ## [Unreleased]
 
+### Added
+
+- `x834`: `IndividualRelationshipCode` now has every relationship on the
+  005010X220A1 list for INS02 — stepchild (17), adopted child (09), foster
+  child (10), ward (15), sponsored dependent (23), collateral dependent (38),
+  other relationship (G8) and the rest. "Stepson", "Stepdaughter" and
+  "Stepchild" are read as 17.
+
+### Deprecated
+
+- `x834`: `IndividualRelationshipCode.OTHER_RELATED`. Its code, 29, means
+  "Significant Other", so that is now `SIGNIFICANT_OTHER`. For a relationship no
+  other code describes, use `OTHER_RELATIONSHIP` (G8). The old name still writes
+  29.
+
 ### Breaking
 
-- none
+- `x834`: `IndividualRelationshipCode.fromString("29")` now returns
+  `SIGNIFICANT_OTHER` instead of `OTHER_RELATED`. Both write 29; only code that
+  compares the constant is affected. No signature changes.
 
 ## [1.0.0-beta.2] - 2026-12-26
 
