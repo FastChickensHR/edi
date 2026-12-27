@@ -57,6 +57,14 @@ here so consumers can find it.
 
 ## [Unreleased]
 
+### Breaking
+
+- none
+
+## [1.0.0-beta.3] - 2026-12-27
+
+Every relationship a dependent can have can now be written on the 834.
+
 ### Added
 
 - `x834`: `IndividualRelationshipCode` now has every relationship on the
