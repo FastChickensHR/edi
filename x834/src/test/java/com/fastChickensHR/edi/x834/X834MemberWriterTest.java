@@ -201,6 +201,68 @@ class X834MemberWriterTest {
   }
 
   @Test
+  void emitsEveryReferenceNumberBeforeTheDatesAndTheName() throws ValidationException {
+    Member member = baseSubscriber();
+    member.setPolicyNumber("GRP1");
+    member.setSubscriberNumber("E12345");
+    member.setEnrollmentDate(LocalDateTime.of(2026, 1, 1, 0, 0));
+    member.setLastName("DOE");
+    member.setResidenceLine1("123 MAIN ST");
+    member.addSegment(reference("DX", "0042"));
+    member.addSegment(reference("17", "001"));
+    member.addHealthCoverage(new HealthCoverage("001", "HLT"));
+
+    String out = render(writer.toSegments(member));
+
+    assertInOrder(
+        out,
+        "INS*",
+        "REF*0F*E12345~",
+        "REF*1L*GRP1~",
+        "REF*DX*0042~",
+        "REF*17*001~",
+        "DTP*300",
+        "NM1*IL",
+        "N3*123",
+        "HD*001");
+  }
+
+  @Test
+  void keepsAReferenceWithTheOtherSegmentItWasAddedAfter() throws ValidationException {
+    Member member = baseSubscriber();
+    member.setLastName("DOE");
+    member.addSegment(reference("DX", "0042"));
+    member.addSegment(
+        new MemberDemographics.Builder()
+            .setDateTimePeriodFormatQualifier("D8")
+            .setBirthDate("19800115")
+            .setGenderCode("F")
+            .build());
+    member.addSegment(reference("17", "001"));
+
+    String out = render(writer.toSegments(member));
+
+    assertInOrder(out, "REF*DX*0042~", "NM1*IL", "DMG*D8*19800115", "REF*17*001~");
+  }
+
+  private static RefSegment reference(String qualifier, String value) throws ValidationException {
+    return new RefSegment.Builder()
+        .setReferenceIdentificationQualifier(qualifier)
+        .setReferenceIdentification(value)
+        .build();
+  }
+
+  private static void assertInOrder(String out, String... parts) {
+    int from = -1;
+    for (String part : parts) {
+      int at = out.indexOf(part);
+      int before = from;
+      assertTrue(at > before, () -> part + " is missing or too early; got:\n" + out);
+      from = at;
+    }
+  }
+
+  @Test
   void omitsAll2100ASegmentsWhenNoNameOrAddressOrDemographics() throws ValidationException {
     // A member with only the INS-level data must render byte-for-byte as before:
     // no NM1/N3/N4/DMG appear unless their source data is present.
@@ -625,11 +687,7 @@ class X834MemberWriterTest {
     mailing.setLine1("PO BOX 1");
     member.addAddress(mailing);
     member.addDisability(new Disability(DisabilityTypeCode.LONG_TERM_DISABILITY));
-    member.addSegment(
-        new RefSegment.Builder()
-            .setReferenceIdentificationQualifier("1L")
-            .setReferenceIdentification("PLAN9")
-            .build());
+    member.addHealthCoverage(new HealthCoverage("001", "HLT"));
 
     String out = render(writer.toSegments(member));
 
@@ -637,7 +695,7 @@ class X834MemberWriterTest {
         out.indexOf("NM1*31") < out.indexOf("DSB*2~"),
         () -> "the 2200 loop must follow the 2100C block; got:\n" + out);
     assertTrue(
-        out.indexOf("DSB*2~") < out.indexOf("REF*1L*PLAN9"),
+        out.indexOf("DSB*2~") < out.indexOf("HD*001**HLT~"),
         () -> "the 2200 loop must precede the 2300 segments; got:\n" + out);
   }
 

@@ -28,6 +28,13 @@ public enum CoverageLevelCode implements EdiCodeEnum {
   EMPLOYEE_AND_CHILDREN("ECH", "Employee and Children"),
   /** Employee Only — X12 code "EMP". */
   EMPLOYEE_ONLY("EMP", "Employee Only"),
+  /** Employee and One Dependent — X12 code "E1D". Some carriers use it only for a non-spouse. */
+  EMPLOYEE_AND_ONE_DEPENDENT("E1D", "Employee and One Dependent"),
+  /**
+   * Employee and Two or More Dependents — X12 code "E6D". Some carriers use it only for
+   * non-spouses.
+   */
+  EMPLOYEE_AND_TWO_OR_MORE_DEPENDENTS("E6D", "Employee and Two or More Dependents"),
   /** Employee and Spouse — X12 code "ESP". */
   EMPLOYEE_AND_SPOUSE("ESP", "Employee and Spouse"),
   /** Family — X12 code "FAM". */

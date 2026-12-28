@@ -89,6 +89,14 @@ class X834MemberWriter {
     }
     segments.add(ins.build());
 
+    // The member's reference numbers, in the 834's order: the subscriber number, the policy number,
+    // then every other one. All of them come before the dates and the name.
+    String subscriberNumber = member.getSubscriberNumber();
+    if (subscriberNumber != null && !subscriberNumber.isEmpty()) {
+      segments.add(
+          new SubscriberNumber.Builder().setReferenceIdentification(subscriberNumber).build());
+    }
+
     String policyNumber = member.getPolicyNumber();
     if (policyNumber != null && !policyNumber.isEmpty()) {
       segments.add(
@@ -104,11 +112,9 @@ class X834MemberWriter {
               .build());
     }
 
-    String subscriberNumber = member.getSubscriberNumber();
-    if (subscriberNumber != null && !subscriberNumber.isEmpty()) {
-      segments.add(
-          new SubscriberNumber.Builder().setReferenceIdentification(subscriberNumber).build());
-    }
+    List<Segment> own = member.getAdditionalSegments();
+    int references = leadingReferences(own);
+    segments.addAll(own.subList(0, references));
 
     // Emit one DTP segment per non-null member-level date so each is preserved.
     // enrollmentDate → DTP*300 (Enrollment Signature Date), the member-level enrollment code
@@ -137,10 +143,10 @@ class X834MemberWriter {
     // Loop 2200 (disability), emitted after the 2100 loops and before the 2300 block.
     appendDisabilities(segments, member);
 
-    // This member's own trailing segments (custom REF extensions), then its Loop 2300
-    // coverage blocks. Emitting them here keeps a member's coverage nested inside its own
-    // loop, before any dependent's loop begins.
-    segments.addAll(member.getAdditionalSegments());
+    // Any other segments of this member's own, then its Loop 2300 coverage blocks. Emitting them
+    // here keeps a member's coverage nested inside its own loop, before any dependent's loop
+    // begins.
+    segments.addAll(own.subList(references, own.size()));
     appendHealthCoverages(segments, member);
 
     // Loop 2310 (provider), emitted after the 2300 block and before 2320.
@@ -151,6 +157,19 @@ class X834MemberWriter {
 
     // Loop 2700/2710/2750 (member reporting categories), emitted after the 2300 block.
     appendReportingCategories(segments, member);
+  }
+
+  /**
+   * How many of a member's own segments are its reference numbers: the {@code REF}s added before
+   * any other kind of segment. A {@code REF} added after another segment belongs with that one, and
+   * stays with it.
+   */
+  private static int leadingReferences(List<Segment> own) {
+    int references = 0;
+    while (references < own.size() && "REF".equals(own.get(references).getSegmentIdentifier())) {
+      references++;
+    }
+    return references;
   }
 
   /**

@@ -436,17 +436,19 @@ public abstract class BaseMember {
   }
 
   /**
-   * Trailing segments that belong to <em>this</em> member — notably custom REF extensions. They are
-   * emitted by {@code X834MemberWriter} at the end of this member's own segment stream (just before
-   * the {@link #addHealthCoverage(HealthCoverage) 2300 coverage block}), so they stay nested inside
-   * the member's own loop rather than being batched after every member.
+   * Further segments that belong to <em>this</em> member — notably custom REF extensions. {@code
+   * X834MemberWriter} emits the leading REFs with the member's other reference numbers, before its
+   * dates and name. From the first segment of any other kind on, they are emitted just before the
+   * {@link #addHealthCoverage(HealthCoverage) 2300 coverage block}.
    */
   private final List<Segment> additionalSegments = new ArrayList<>();
 
   /**
-   * Appends a trailing segment to this member — e.g. a custom REF extension. Order is preserved.
-   * Health coverage is not a segment here: it is modeled by {@link
-   * #addHealthCoverage(HealthCoverage)} and rendered by the writer.
+   * Appends a segment to this member — e.g. a custom REF extension. Order is preserved. REFs added
+   * before any other kind of segment are the member's reference numbers and are emitted before its
+   * dates and name; the rest are emitted just before the coverage block. Health coverage is not a
+   * segment here: it is modeled by {@link #addHealthCoverage(HealthCoverage)} and rendered by the
+   * writer.
    *
    * @param segment the segment to emit within this member's loop
    */
@@ -543,9 +545,9 @@ public abstract class BaseMember {
 
   /**
    * The health coverages this member carries (Loop 2300). Emitted by {@code X834MemberWriter} after
-   * the member's trailing segments ({@link #addSegment(Segment)}) and before the 2310 block, one
-   * {@code HD}(/{@code DTP*348}/{@code DTP*349}) block per entry. Empty for a member with none, in
-   * which case nothing is emitted.
+   * the member's own segments ({@link #addSegment(Segment)}) and before the 2310 block, one {@code
+   * HD}(/{@code DTP*348}/{@code DTP*349}) block per entry. Empty for a member with none, in which
+   * case nothing is emitted.
    *
    * @see #addHealthCoverage(HealthCoverage)
    */
