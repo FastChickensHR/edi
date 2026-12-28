@@ -61,6 +61,32 @@ here so consumers can find it.
 
 - none
 
+## [1.0.0-beta.5] - 2026-12-28
+
+A member's reference numbers now come where a carrier looks for them: before the
+dates and the name.
+
+### Added
+
+- `x834`: `CoverageLevelCode` has E1D (`EMPLOYEE_AND_ONE_DEPENDENT`) and E6D
+  (`EMPLOYEE_AND_TWO_OR_MORE_DEPENDENTS`).
+
+### Fixed
+
+- `x834`: custom REF extensions (`ref.` fields, and `REF` segments added with
+  `BaseMember.addSegment`) are written with the member's other reference numbers,
+  before the member's dates and name. They were written after the address, where
+  the 834 has no place for them. A `REF` added after a segment of another kind
+  stays with that segment, before the coverage.
+- `x834`: the subscriber number (`REF*0F`) is written before the policy number
+  (`REF*1L`), as the 834 has them.
+
+### Breaking
+
+- `x834`: no signature changes, but the order of a member's `REF` segments in the
+  file changes as described above. Saved files compared byte for byte need
+  saving again.
+
 ## [1.0.0-beta.4] - 2026-12-27
 
 The 834 can now tell a carrier that a dependent is disabled.
